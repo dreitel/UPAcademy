@@ -17,6 +17,37 @@
     lockTests: true
   };
 
+  /* =====================================================================
+     WHO TO ASK — Telegram handles. Edit here when someone joins or leaves;
+     every page, quiz and test updates automatically.
+     - handles: one or more Telegram @handles. [] = shows "Ask your manager".
+     - Delete a whole line to remove that topic from the table.
+     ===================================================================== */
+  var CONTACTS = [
+    { id: "ops",        topic: "Stock, ETAs, production, pricing exceptions, editing a posted invoice", handles: ["@andchess"] },
+    { id: "shipping",   topic: "Shipping status and logistics", handles: [] },
+    { id: "approvals",  topic: "Discounts above standard, restocking waivers, dealer escalations, releasing held orders", handles: ["@intiUP"] },
+    { id: "cuts",       topic: "Cut quality and custom machining", handles: ["@romchik_b"] },
+    { id: "smartlocks", topic: "Smart, fingerprint and other special electronic locks, lock precuts and re-drilling", handles: ["@kuchmaua"] },
+    { id: "bath",       topic: "Kitchens, vanities, custom furniture, and installing vanities and kitchen cabinets (head of Bath Oasis)", handles: ["@smittyvikki"] },
+    { id: "payments",   topic: "Payments, credits, refunds, tax fixes", handles: ["@askarina1313"] },
+    { id: "taxexempt",  topic: "Tax-exemption documents", handles: ["@vdudch"] },
+    { id: "service",    topic: "Customer-service negotiations", handles: ["@Angel_of_law_01"] },
+    { id: "repairs",    topic: "Installation, technical questions and repair visits", handles: ["@Prodoorinstalling"] },
+    { id: "onec",       topic: "1C errors", handles: [], note: "the 1C chat" }
+  ];
+  function contact(id) { return CONTACTS.filter(function (c) { return c.id === id; })[0] || { handles: [] }; }
+  function tgLink(h) { return '<a class="handle" href="https://t.me/' + h.replace(/^@/, "") + '" target="_blank" rel="noopener">' + h + "</a>"; }
+  /* who(id): HTML with Telegram links, for page text. whoText(id): plain text, for quizzes. */
+  function who(id) { var c = contact(id); return c.handles.length ? c.handles.map(tgLink).join(" or ") : (c.note || "your manager"); }
+  function whoText(id) { var c = contact(id); return c.handles.length ? c.handles.join(" or ") : (c.note || "Your manager"); }
+  function contactsTable() {
+    return '<div class="tablewrap"><table><thead><tr><th>Question about</th><th>Ask on Telegram</th></tr></thead><tbody>' +
+      CONTACTS.map(function (c) {
+        return "<tr><td>" + c.topic + "</td><td>" + (c.handles.length ? c.handles.map(tgLink).join("<br>") : '<span class="muted-c">' + (c.note || "Ask your manager") + "</span>") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
+
   /* ---------- Course map (order = learning order) ---------- */
   var PARTS = [
     { name: "Know United Porte", modules: [
@@ -28,18 +59,22 @@
     { name: "Quote and sell", modules: [
       { id: "m5", t: "Pricing and quoting", covers: "Building a quote, price factors, delivery zones, installation rates, discounts." },
       { id: "m6", t: "Lead times and expectations", covers: "Stock, custom, windows, shipping times, delays, faster options." },
-      { id: "m7", t: "Customers and channels", covers: "Customer types, questions to ask, how customers find us, government and commercial bids." },
+      { id: "m7", t: "Customers and channels", covers: "Customer profiles, first-contact questions, contact channels, follow-up schedule, practice scenarios." },
       { id: "m8", t: "Selling skills", covers: "Showroom visit, discovery questions, website tools, objections, add-ons, follow-up." }
     ], test: "mid" },
     { name: "Process orders", modules: [
-      { id: "m9", t: "Order entry in 1C", covers: "Invoice steps, sales schema, cuts, handles and locks, reserves, common mistakes." },
-      { id: "m10", t: "Payment, credit and fraud", covers: "Payment methods, storage fees, dealer credit, chargebacks, fraud signs." },
-      { id: "m11", t: "Delivery, pick-up and receiving", covers: "Trucks, freight, parcel, pick-up, insurance certificates, the 48-hour rule." }
+      { id: "m9", t: "Order entry in 1C", covers: "Invoice steps, sales schema and pick-up orders, options, cuts, discounts, one-day reserves, stock, linked orders, common mistakes." },
+      { id: "m10", t: "Payment, credit and fraud", covers: "Payment methods, matching payments to invoices, storage fees, sales tax, dealer credit, chargebacks, fraud signs." },
+      { id: "m11", t: "Delivery, pick-up and receiving", covers: "Trucks, freight, parcel, delivery messages, pick-up, what is in the boxes, insurance certificates, the 48-hour rule." }
     ]},
     { name: "After the sale", modules: [
-      { id: "m12", t: "Returns, exchanges and claims", covers: "Return rules, evidence, troubleshooting, exchanges in 1C." },
-      { id: "m13", t: "Warranty", covers: "Coverage, exclusions, tolerances, storage and install rules, claims." },
-      { id: "m14", t: "Dealer program", covers: "Dealer pricing, obligations, accounts, partnership formats, escalations." }
+      { id: "m12", t: "Returns, exchanges and claims", covers: "Return rules, restocking fee invoices, evidence, taking a complaint call, troubleshooting, exchanges in 1C." },
+      { id: "m13", t: "Warranty", covers: "Coverage, the canopy rule, exclusions, tolerances, storage and install rules, claims, real cases." },
+      { id: "m14", t: "Dealer program", covers: "Who dealers are, dealer-operated showrooms, liaisons, pricing, obligations, accounts, partnership formats, escalations." }
+    ]},
+    { name: "Our systems", modules: [
+      { id: "m15", t: "1C in depth", covers: "Screens, client records, reading SKUs, the door picker, works and cut codes, discounts, saving, posting and printing, documents, statuses, reports, fixes." },
+      { id: "m16", t: "Bitrix CRM", covers: "Leads, contacts and deals, the deal card, sources, the activity feed, tasks and task chats, email, the messenger, rules and a daily routine." }
     ], test: "final" }
   ];
 
@@ -51,12 +86,12 @@
     if (p.test) {
       var t = p.test === "mid"
         ? { id: "mid", kind: "test", t: "Midpoint test", qs: MID_QS, covers: "Modules 1 to 8" }
-        : { id: "final", kind: "test", t: "Final test", qs: FINAL_QS, covers: "All 14 modules" };
+        : { id: "final", kind: "test", t: "Final test", qs: FINAL_QS, covers: "All 16 modules" };
       t.needs = SEQ.filter(function (x) { return x.kind === "module" || x.id === "mid"; }).map(function (x) { return x.id; });
       t.part = pi; SEQ.push(t); ITEMS[t.id] = t;
     }
   });
-  var SHOWROOMS = ["Bayonne, NJ", "Brooklyn, NY", "Staten Island, NY", "Farmingdale, NY", "Port Jervis, NY", "North Miami Beach, FL", "Boca Raton, FL", "Fort Lauderdale, FL", "Fort Myers, FL", "Huntingdon Valley, PA", "Richmond, TX", "Carpentersville, IL", "River Grove, IL", "Albuquerque, NM", "Scottsdale, AZ", "Sandy, UT", "San Jose, CA", "San Bruno, CA", "Santa Fe Springs, CA", "Office / other"];
+  var SHOWROOMS = ["Bayonne, NJ", "Brooklyn, NY", "Staten Island, NY", "Farmingdale, NY", "Port Jervis, NY", "North Miami Beach, FL", "Fort Lauderdale, FL", "Fort Myers, FL", "Huntingdon Valley, PA", "Richmond, TX", "Carpentersville, IL", "River Grove, IL", "Albuquerque, NM", "Scottsdale, AZ", "Sandy, UT", "San Jose, CA", "San Bruno, CA", "Santa Fe Springs, CA", "Office / other"];
 
   /* ---------- Saved progress (per browser) ---------- */
   var KEY = "upa-v2";
@@ -315,6 +350,10 @@
   function fact(color, text) {
     return '<aside class="fact fact-' + color + '"><span class="dots3" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><div><b>Did you know?</b><p>' + text + "</p></div></aside>";
   }
+  /* Standard note shown wherever lead times or delivery times appear */
+  function busy() {
+    return '<div class="rule"><strong>All times are estimates</strong><p>Lead times, shipping times and showroom pick-up times are estimates, not promises. During busy periods, production and shipping can take an extra week or two. In peak season, options and services that need work on the door add 5 business days to pick-up or delivery. Tell the customer this whenever you give a date.</p></div>';
+  }
   function tasks(id, list) {
     var h = '<ul class="tasks">';
     list.forEach(function (t, i) {
@@ -375,7 +414,7 @@
       var items = p.modules.filter(function (m) { return !q || (m.t + " " + m.covers).toLowerCase().indexOf(q) > -1; });
       if (p.test && (!q || "test".indexOf(q) > -1 || ITEMS[p.test].t.toLowerCase().indexOf(q) > -1)) items = items.concat([ITEMS[p.test]]);
       if (!items.length) return;
-      html += "<h3>Part " + "ABCD"[pi] + " · " + esc(p.name) + "</h3><ol>" + items.map(function (it) { return navLink(it, current); }).join("") + "</ol>";
+      html += "<h3>Part " + "ABCDE"[pi] + " · " + esc(p.name) + "</h3><ol>" + items.map(function (it) { return navLink(it, current); }).join("") + "</ol>";
     });
     if (!html) html = '<p class="nomatch">No module matches that search.</p>';
     document.getElementById("navParts").innerHTML = html;
@@ -393,12 +432,12 @@
     var cards = PARTS.map(function (p, pi) {
       var list = p.modules.map(function (m) { return '<li><a href="#' + m.id + '">' + m.n + ". " + esc(m.t) + "</a></li>"; }).join("");
       var t = p.test ? '<div class="gate-line"><b>Then</b><a href="#' + p.test + '">' + ITEMS[p.test].t + "</a></div>" : "";
-      return '<div class="phase"><span class="when">Part ' + "ABCD"[pi] + "</span><h3>" + esc(p.name) + "</h3><ol>" + list + "</ol>" + t + "</div>";
+      return '<div class="phase"><span class="when">Part ' + "ABCDE"[pi] + "</span><h3>" + esc(p.name) + "</h3><ol>" + list + "</ol>" + t + "</div>";
     }).join("");
     return '<section class="hero"><div class="dots" aria-hidden="true">' +
       "iiiii i...i i.i.i i.i.i i.i.i".split(" ").join("").split("").map(function (c) { return c === "i" ? "<i></i>" : '<i class="k"></i>'; }).join("") +
       '</div><p class="eyebrow">New team member training</p><h1>Welcome to United Porte</h1>' +
-      '<p class="lead">Fourteen short modules in the order you need them, a midpoint test after Part B and a final test at the end. Your quizzes and tests are graded and your results are sent to your manager.</p>' +
+      '<p class="lead">Sixteen short modules in the order you need them, a midpoint test after Part B and a final test at the end. Your quizzes and tests are graded and your results are sent to your manager.</p>' +
       (ready()
         ? '<p class="who">Signed in as <b>' + esc(store.profile.name) + "</b>" + (store.profile.showroom ? " · " + esc(store.profile.showroom) : "") + (ONLINE ? " · " + esc(store.auth.email) : "") + ' · <a href="#me">change</a></p>' +
           '<p style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px"><a class="btn btn-primary" href="#' + (nextUp ? nextUp.id : "grades") + '">' + (nextUp ? (dc ? "Continue: " : "Start: ") + esc(label(nextUp)) + " →" : "See my grades →") + '</a><a class="btn btn-ghost" href="#grades">My grades</a></p>'
@@ -408,7 +447,7 @@
       "<h2>The course</h2><p>Go through the modules in order. Product and measuring come before selling, because wrong sizes, wrong swings and bad invoices are the most expensive mistakes.</p>" +
       '<div class="phases">' + cards + "</div>" +
       "<h2>How it works</h2>" +
-      '<ol class="steps"><li>Read the module and do the hands-on tasks with your trainer.</li><li>Take the quiz at the end. Pass mark is ' + CONFIG.passMark + "%. You can retake it.</li><li>After Part B, take the 20-question midpoint test.</li><li>After Part D, take the 30-question final test.</li><li>Every quiz and test result is " + (ONLINE ? "saved to your record and sent to your manager" : "emailed to your manager") + " automatically.</li></ol>" +
+      '<ol class="steps"><li>Read the module and do the hands-on tasks with your trainer.</li><li>Take the quiz at the end. Pass mark is ' + CONFIG.passMark + "%. You can retake it.</li><li>After Part B, take the 20-question midpoint test.</li><li>After Part E, take the 30-question final test.</li><li>Every quiz and test result is " + (ONLINE ? "saved to your record and sent to your manager" : "emailed to your manager") + " automatically.</li></ol>" +
       (ONLINE ? '<div class="rule"><strong>Use the same email everywhere</strong><p>Your progress is saved to your account. Sign in with the same email on any computer or phone and you pick up where you left off. On a shared computer, tap <b>Switch trainee</b> at the top when you finish. The site also switches back to the list of names after ' + IDLE_MIN + ' minutes without activity.</p></div>'
               : '<div class="rule"><strong>Your progress stays in this browser</strong><p>Use the same browser and device each time. Clearing your browser data, or using a private window, starts you over.</p></div>') +
       '<div class="rule"><strong>When the manual and the website disagree</strong><p>Follow the manual. It reflects what the team has confirmed internally, such as quoting custom orders at 3–4 months.</p></div>';
@@ -452,7 +491,7 @@
   /* ---------- Tests ---------- */
   function renderTest(id) {
     var t = ITEMS[id], qs = t.qs;
-    var head = '<p class="eyebrow">' + (id === "mid" ? "After Part B" : "After Part D") + '</p><h1>' + t.t + "</h1>" +
+    var head = '<p class="eyebrow">' + (id === "mid" ? "After Part B" : "After Part E") + '</p><h1>' + t.t + "</h1>" +
       '<div class="meta"><span><b>Covers</b> ' + t.covers + "</span><span><b>Questions</b> " + qs.length + "</span><span><b>Pass mark</b> " + CONFIG.passMark + "%</span></div>";
     if (!ready()) return head + profileGate() + pager(id);
     var miss = CONFIG.lockTests ? missing(t) : [];

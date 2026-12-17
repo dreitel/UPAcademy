@@ -1,6 +1,6 @@
 # United Porte Academy
 
-Training course for new United Porte team members: 14 modules, graded quizzes, a midpoint test and a final test.
+Training course for new United Porte team members: 16 modules, graded quizzes, a midpoint test and a final test.
 
 - **Live site:** GitHub Pages serves `index.html` from this repository.
 - **Grade book:** a Google Sheet stores everyone's progress and results. Trainees sign in with their email and a 6-digit code, on any device.
@@ -11,7 +11,7 @@ Training course for new United Porte team members: 14 modules, graded quizzes, a
 |---|---|
 | `index.html` | The whole website. Built from `src/`. |
 | `apps-script/Code.gs` | The Google Sheet script that handles sign-in and saving. |
-| `src/` | Source: `base.html` (styles, logo, Modules 1–4), `m5_8.js`, `m9_14.js`, `tests.js`, `framework.js`. Run `python3 src/build.py` to rebuild `index.html`. |
+| `src/` | Source: `shell.html` (title, styles, page frame), `framework.js` (engine and settings), `m1_4.js`, `m5_8.js`, `m9_14.js`, `m15_16.js` (module pages), `tests.js`. Run `python3 src/build.py` to rebuild `index.html`. |
 
 ## Set up the grade book (one time, about 10 minutes)
 
